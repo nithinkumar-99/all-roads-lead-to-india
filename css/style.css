@@ -1,0 +1,218 @@
+/* A control rail beside one tall poster; the poster is the page. Stacks on phones. */
+:root {
+  --bg: #f2efe8;
+  --panel: #fbf9f4;
+  --ink: #1f2430;
+  --muted: #6c6f78;
+  --line: #dcd8cc;
+  --accent: #c8452d;
+  --chip: #ebe8df;
+  --font: "Mukta", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e131c;
+    --panel: #151b26;
+    --ink: #ece8df;
+    --muted: #9199a6;
+    --line: #293040;
+    --accent: #ff8466;
+    --chip: #212836;
+    color-scheme: dark;
+  }
+}
+
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px));
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 18px;
+  min-width: 0;
+}
+.brand h1 {
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.1;
+  margin: 0 0 6px;
+}
+.brand h1 span { color: var(--accent); }
+.brand p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+.group { display: flex; flex-direction: column; gap: 8px; }
+.label {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+
+input[type="search"] {
+  font: inherit;
+  padding: 8px 11px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  width: 100%;
+}
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips:empty { display: none; }
+.chip {
+  font: inherit;
+  font-size: 13.5px;
+  padding: 3px 9px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  background: var(--chip);
+  color: var(--ink);
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.chip .x { margin-left: 6px; color: var(--muted); }
+
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.seg button {
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.2;
+  padding: 7px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg.grid2 { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+.seg.grid2 button:nth-child(odd) { border-left: 0; }
+.seg.grid2 button:nth-child(n + 3) { border-top: 1px solid var(--line); }
+
+.row { display: flex; align-items: center; gap: 10px; }
+.row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.row output { font-family: var(--mono); font-size: 13px; min-width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--chip);
+  font-size: 13.5px;
+}
+.result:empty { display: none; }
+.result strong { font-size: 15.5px; }
+.result span { color: var(--muted); }
+.result a { color: var(--accent); font-weight: 600; text-decoration: none; margin-top: 2px; }
+.result a:hover { text-decoration: underline; }
+
+.btnrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.secondary, .primary {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.secondary { border: 1px solid var(--ink); background: transparent; color: var(--ink); }
+.secondary:disabled { opacity: 0.45; cursor: default; }
+.primary { font-weight: 600; border: 0; background: var(--accent); color: #fff; padding: 10px 12px; }
+@media (prefers-color-scheme: dark) { .primary { color: #1a0d09; } }
+
+/* The poster keeps its 4:5 shape and never grows taller than the window. */
+.stage { position: sticky; top: 16px; min-width: 0; }
+.poster-wrap {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  width: min(100%, calc((100dvh - 84px) * 0.8));
+  margin: 0 auto;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 var(--line), 0 14px 44px -26px rgba(0, 0, 0, 0.4);
+}
+canvas#poster { width: 100%; height: 100%; display: block; cursor: crosshair; }
+.loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--panel);
+}
+.below {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(100%, calc((100dvh - 84px) * 0.8));
+  margin: 10px auto 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.below a { color: inherit; }
+.status { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(10, 12, 16, 0.86);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  color: #eceae4;
+}
+.overlay img, .overlay video { max-width: 100%; max-height: 74vh; border-radius: 3px; background: #fff; }
+.overlay a { color: inherit; }
+.overlay p { margin: 0; font-size: 14px; text-align: center; }
+.overlay button { font: inherit; padding: 7px 14px; border-radius: 4px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .stage { position: static; order: -1; }
+  .poster-wrap, .below { width: 100%; }
+}

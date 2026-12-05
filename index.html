@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All Roads Lead To: India</title>
+<meta name="description" content="Pick any place in India and see the tree of quickest road routes to it from the rest of the country.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f2430'/%3E%3Cpath d='M16 26V14M16 14L8 6M16 14l8-8M16 20l-7-4M16 20l7-4' stroke='%23ff8466' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Mukta:wght@300;400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Map controls">
+    <header class="brand">
+      <h1>All Roads Lead To <span>India</span></h1>
+      <p>Pick a destination, or a set of rival cities. Every highway junction in mainland India routes to it, and the map draws the tree of quickest routes. Thicker lines carry more of the country.</p>
+    </header>
+
+    <section class="group">
+      <span class="label" id="lbl-kind">Map</span>
+      <div class="seg grid2" role="group" aria-labelledby="lbl-kind" data-seg="kind">
+        <button type="button" data-v="one">One destination</button>
+        <button type="button" data-v="sheds">Catchments</button>
+        <button type="button" data-v="meet">Meet up</button>
+        <button type="button" data-v="effect">Four-lane effect</button>
+      </div>
+      <p class="hint" id="kind-hint"></p>
+    </section>
+
+    <section class="group" data-show="sheds" hidden>
+      <span class="label" id="lbl-seeds">Cities that compete</span>
+      <div class="seg" role="group" aria-labelledby="lbl-seeds" data-seg="seeds">
+        <button type="button" data-v="top">Biggest</button>
+        <button type="button" data-v="capitals">Capitals</button>
+        <button type="button" data-v="custom">My picks</button>
+      </div>
+      <div class="row" id="nseeds-row">
+        <input id="nseeds" type="range" min="2" max="150" step="1" aria-label="Number of biggest cities">
+        <output id="nseeds-out" for="nseeds"></output>
+      </div>
+      <p class="hint">Every junction goes to whichever city it reaches first. Click the map to add or remove a city.</p>
+    </section>
+
+    <section class="group" data-show="meet" hidden>
+      <label class="label" for="add-traveller">Travellers</label>
+      <input id="add-traveller" type="search" list="citylist" placeholder="Add a city" autocomplete="off">
+      <div class="chips" id="travellers"></div>
+      <div class="chips" id="presets"></div>
+      <p class="hint">Click the map to add or remove a traveller.</p>
+      <div class="result" id="meet-result" aria-live="polite"></div>
+      <span class="label" id="lbl-view">Show</span>
+      <div class="seg" role="group" aria-labelledby="lbl-view" data-seg="meetView">
+        <button type="button" data-v="trip">Whole trip</button>
+        <button type="button" data-v="spot">Zoom to spot</button>
+      </div>
+      <span class="label" id="lbl-objective">Best spot means</span>
+      <div class="seg" role="group" aria-labelledby="lbl-objective" data-seg="objective">
+        <button type="button" data-v="fair">Shortest longest drive</button>
+        <button type="button" data-v="total">Least total driving</button>
+      </div>
+    </section>
+
+    <section class="group" data-show="one effect">
+      <label class="label" for="dest">Destination</label>
+      <input id="dest" type="search" list="citylist" placeholder="Search cities and towns" autocomplete="off">
+      <datalist id="citylist"></datalist>
+      <div class="chips" id="quick"></div>
+      <p class="hint">Or click anywhere on the map to send every route there.</p>
+    </section>
+
+    <section class="group" data-show="one sheds meet">
+      <span class="label" id="lbl-metric">Route by</span>
+      <div class="seg" role="group" aria-labelledby="lbl-metric" data-seg="metric">
+        <button type="button" data-v="time">Fastest time</button>
+        <button type="button" data-v="dist">Shortest distance</button>
+      </div>
+    </section>
+
+    <section class="group" data-show="one effect">
+      <span class="label" id="lbl-scope">Start routes from</span>
+      <div class="seg" role="group" aria-labelledby="lbl-scope" data-seg="scope">
+        <button type="button" data-v="all">All India</button>
+        <button type="button" data-v="state">Its state</button>
+        <button type="button" data-v="reach">Nearby</button>
+      </div>
+      <div class="row" id="reach-row" hidden>
+        <input id="reach" type="range" min="1" max="24" step="0.5" aria-label="How far to reach">
+        <output id="reach-out" for="reach"></output>
+      </div>
+    </section>
+
+    <section class="group" data-show="one sheds effect">
+      <span class="label" id="lbl-weight">Line width counts</span>
+      <div class="seg" role="group" aria-labelledby="lbl-weight" data-seg="weight">
+        <button type="button" data-v="pop">People</button>
+        <button type="button" data-v="area">Land area</button>
+      </div>
+    </section>
+
+    <section class="group" data-show="one">
+      <label class="label" for="branches">Coloured branches</label>
+      <div class="row">
+        <input id="branches" type="range" min="2" max="9" step="1">
+        <output id="branches-out" for="branches"></output>
+      </div>
+    </section>
+
+    <section class="group">
+      <span class="label" id="lbl-style">Poster style</span>
+      <div class="seg" role="group" aria-labelledby="lbl-style" data-seg="style">
+        <button type="button" data-v="day">Day</button>
+        <button type="button" data-v="night">Night</button>
+        <button type="button" data-v="ink">Ink</button>
+      </div>
+    </section>
+
+    <div class="btnrow" data-show="one sheds effect">
+      <button type="button" class="secondary" id="play">Play arrival</button>
+      <button type="button" class="secondary" id="record">Record video</button>
+    </div>
+    <button type="button" class="primary" id="save">Make print-size image</button>
+  </aside>
+
+  <main class="stage">
+    <div class="poster-wrap">
+      <canvas id="poster" aria-label="Map of road routes across India"></canvas>
+      <div class="loading" id="loading">Loading the road network…</div>
+    </div>
+    <div class="below">
+      <span id="status" class="status"></span>
+      <span>Roads: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (expressways, national and state highways). People: <a href="https://www.worldpop.org/" target="_blank" rel="noopener">WorldPop</a> 2020. <span id="speed-note"></span> Inspired by <a href="https://arterialmapping.wordpress.com/2022/03/20/all-roads-lead-to-richmond-2/" target="_blank" rel="noopener">&ldquo;All Roads Lead to Richmond&rdquo;</a> by Arterial Mapping and by the <a href="https://all-roads-lead-to.netlify.app/" target="_blank" rel="noopener">US edition</a>.</span>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <img id="out-image" alt="Print-size poster">
+  <video id="out-video" controls loop playsinline hidden></video>
+  <a id="out-link" hidden>Download</a>
+  <p id="out-message"></p>
+  <button type="button" id="close-overlay">Close</button>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
